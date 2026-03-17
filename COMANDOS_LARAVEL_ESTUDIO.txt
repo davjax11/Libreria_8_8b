@@ -1,0 +1,787 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                    GUÍA DE COMANDOS LARAVEL - ESTUDIO                           ║
+║            Comandos usados en ROUTES, CONTROLLERS, MODELS y RESOURCES            ║
+║                                                                                   ║
+║  Proyecto: Librería - Sistema de Gestión de Libros y Usuarios                   ║
+║  Fecha: Marzo 2026                                                               ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+1. COMANDOS DE RUTAS (ROUTES)
+═══════════════════════════════════════════════════════════════════════════════════
+
+┌─ Route::get()
+├─ DESCRIPCIÓN: Define una ruta que responde a solicitudes HTTP GET
+├─ USO: Obtener datos o mostrar vistas sin modificar información
+├─ SINTAXIS: Route::get('/ruta', [ControladorClase::class, 'nombreMetodo'])->name('nombre.ruta');
+├─ EJEMPLO: Route::get('/libros', [libroController::class, 'index'])->name('libros.index');
+└─ COMANDO ARTISAN: php artisan route:list (para listar todas las rutas)
+
+┌─ Route::post()
+├─ DESCRIPCIÓN: Define una ruta que responde a solicitudes HTTP POST
+├─ USO: Enviar datos al servidor (crear, guardar formularios)
+├─ SINTAXIS: Route::post('/ruta', [ControladorClase::class, 'nombreMetodo'])->name('nombre.ruta');
+├─ EJEMPLO: Route::post('/registro', [AuthController::class, 'register'])->name('registro.store');
+└─ COMANDO ARTISAN: N/A (se define en routes/web.php)
+
+┌─ Route::put()
+├─ DESCRIPCIÓN: Define una ruta que responde a solicitudes HTTP PUT
+├─ USO: Actualizar datos existentes en la base de datos
+├─ SINTAXIS: Route::put('/ruta/{id}', [ControladorClase::class, 'update'])->name('nombre.update');
+├─ EJEMPLO: Route::put('/libros/{id}', [LibroController::class, 'update'])->name('libros.update');
+└─ COMANDO ARTISAN: N/A
+
+┌─ Route::delete()
+├─ DESCRIPCIÓN: Define una ruta que responde a solicitudes HTTP DELETE
+├─ USO: Eliminar registros de la base de datos
+├─ SINTAXIS: Route::delete('/ruta/{id}', [ControladorClase::class, 'destroy'])->name('nombre.destroy');
+├─ EJEMPLO: Usado en views para eliminar libros mediante formulario
+└─ COMANDO ARTISAN: N/A
+
+┌─ Route::resource()
+├─ DESCRIPCIÓN: Crea automáticamente todas las rutas CRUD estándar (RESTful)
+├─ USO: Genera 7 rutas (index, create, store, show, edit, update, destroy) automáticamente
+├─ SINTAXIS: Route::resource('nombreRecurso', ControladorClase::class);
+├─ EJEMPLO: Route::resource('libros', libroController::class);
+├─ RUTAS GENERADAS:
+│   - GET /libros (index)
+│   - GET /libros/create (create)
+│   - POST /libros (store)
+│   - GET /libros/{id} (show)
+│   - GET /libros/{id}/edit (edit)
+│   - PUT/PATCH /libros/{id} (update)
+│   - DELETE /libros/{id} (destroy)
+└─ COMANDO ARTISAN: php artisan make:controller NombreController --resource
+
+┌─ Route::middleware()
+├─ DESCRIPCIÓN: Aplica middleware a un grupo de rutas
+├─ USO: Proteger rutas (autenticación, verificaciones)
+├─ SINTAXIS: Route::middleware(['auth'])->group(function () { /* rutas */ });
+├─ EJEMPLO: Route::middleware(['auth'])->group(function () { Route::resource('libros', libroController::class); });
+└─ COMANDO ARTISAN: php artisan make:middleware NombreMiddleware
+
+┌─ Route::group()
+├─ DESCRIPCIÓN: Agrupa rutas bajo opciones comunes
+├─ USO: Aplicar prefijos, middleware, nombres a múltiples rutas
+├─ SINTAXIS: Route::group(['opción' => 'valor'], function () { /* rutas */ });
+└─ COMANDO ARTISAN: N/A
+
+┌─ ->name()
+├─ DESCRIPCIÓN: Asigna un nombre a una ruta
+├─ USO: Referenciar rutas en controladores y vistas con el nombre en lugar de la URL
+├─ SINTAXIS: Route::get('/ruta', ...)->name('nombre.ruta');
+├─ EJEMPLO: ->name('libros.index') permite usar route('libros.index') en vistas
+└─ COMANDO ARTISAN: N/A
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+2. COMANDOS DE CONTROLADORES (HTTP CONTROLLERS)
+═══════════════════════════════════════════════════════════════════════════════════
+
+┌─ public function index()
+├─ DESCRIPCIÓN: Método que lista todos los registros (GET)
+├─ USO: Obtener y mostrar todos los datos de una tabla
+├─ CÓDIGO: 
+│   public function index() {
+│       $libros = Libro::all();
+│       return view('libros.index', compact('libros'));
+│   }
+└─ COMANDO ARTISAN: Incluido en --resource
+
+┌─ public function create()
+├─ DESCRIPCIÓN: Método que muestra el formulario para crear un nuevo registro (GET)
+├─ USO: Mostrar formulario de creación
+├─ CÓDIGO:
+│   public function create() {
+│       return view('libros.create');
+│   }
+└─ COMANDO ARTISAN: Incluido en --resource
+
+┌─ public function store(Request $request)
+├─ DESCRIPCIÓN: Método que guarda el nuevo registro en BD (POST)
+├─ USO: Procesar datos del formulario y almacenarlos
+├─ MÉTODO: POST
+├─ CÓDIGO:
+│   public function store(Request $request) {
+│       Libro::create([
+│           'nombre' => $request->nombre,
+│           'autor' => $request->autor,
+│           'editorial' => $request->editorial,            
+│           'precio' => $request->precio,
+│       ]);
+│       return redirect()->route('libros.create');
+│   }
+└─ COMANDO ARTISAN: Incluido en --resource
+
+┌─ public function show($id)
+├─ DESCRIPCIÓN: Método que muestra un registro específico (GET)
+├─ USO: Ver detalles de un solo registro
+├─ CÓDIGO: public function show($id) { /* mostrar detalles */ }
+└─ COMANDO ARTISAN: Incluido en --resource
+
+┌─ public function edit(Libro $libro)
+├─ DESCRIPCIÓN: Método que muestra el formulario de edición (GET)
+├─ USO: Mostrar formulario prellenado para actualizar registro
+├─ CÓDIGO:
+│   public function edit(Libro $libro) {
+│       return view('libros.edit', compact('libro'));
+│   }
+└─ COMANDO ARTISAN: Incluido en --resource
+
+┌─ public function update(Request $request, Libro $libro)
+├─ DESCRIPCIÓN: Método que actualiza un registro en BD (PUT/PATCH)
+├─ USO: Guardar cambios a un registro existente
+├─ CÓDIGO:
+│   public function update(Request $request, Libro $libro) {
+│       $request->validate([...]);
+│       $libro->update($request->all());
+│       return redirect()->route('libros.index')->with('success', 'Actualizado');
+│   }
+└─ COMANDO ARTISAN: Incluido en --resource
+
+┌─ public function destroy(Libro $libro)
+├─ DESCRIPCIÓN: Método que elimina un registro de BD (DELETE)
+├─ USO: Eliminar un registro
+├─ CÓDIGO:
+│   public function destroy(Libro $libro) {
+│       $libro->delete();
+│       return redirect()->route('libros.index')->with('success', 'Eliminado');
+│   }
+└─ COMANDO ARTISAN: Incluido en --resource
+
+┌─ INYECCIÓN DE DEPENDENCIAS (Dependency Injection)
+├─ DESCRIPCIÓN: Pasar Request y Modelo como parámetros
+├─ USO: Laravel inyecta automáticamente las dependencias tipadas
+├─ CÓDIGO: public function update(Request $request, Libro $libro)
+├─ BENEFICIO: El modelo se inyecta por ID automáticamente (Model Binding)
+└─ COMANDO ARTISAN: N/A
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+3. COMANDOS DE AUTENTICACIÓN (AUTH CONTROLLER)
+═══════════════════════════════════════════════════════════════════════════════════
+
+┌─ public function registerForm()
+├─ DESCRIPCIÓN: Muestra el formulario de registro
+├─ USO: GET /registro
+├─ CÓDIGO: public function registerForm() { return view('auth.register'); }
+└─ COMANDO ARTISAN: php artisan make:auth (genera scaffolding de autenticación)
+
+┌─ public function register(Request $request)
+├─ DESCRIPCIÓN: Procesa el registro de un nuevo usuario
+├─ USO: POST /registro - Crear usuario en BD
+├─ FUNCIONES USADAS:
+│   - $request->validate() → Valida datos del formulario
+│   - User::create() → Crea registro en BD
+│   - Hash::make() → Encripta contraseña
+│   - Auth::login() → Inicia sesión automáticamente
+├─ CÓDIGO:
+│   public function register(Request $request) {
+│       $request->validate([
+│           'name' => 'required',
+│           'email' => 'required|email|unique:users',
+│           'phone' => 'required',
+│           'password' => 'required|min:8|confirmed',
+│       ]);
+│       $user = User::create([
+│           'name' => $request->name,
+│           'email' => $request->email,
+│           'phone' => $request->phone,
+│           'password' => Hash::make($request->password),
+│           'is_admin' => $request->has('is_admin'),
+│       ]);
+│       Auth::login($user);
+│       return redirect()->route('libros.index');
+│   }
+└─ COMANDO ARTISAN: N/A
+
+┌─ public function loginForm()
+├─ DESCRIPCIÓN: Muestra el formulario de inicio de sesión
+├─ USO: GET /acceso
+├─ CÓDIGO: public function loginForm() { return view('auth.login'); }
+└─ COMANDO ARTISAN: N/A
+
+┌─ public function login(Request $request)
+├─ DESCRIPCIÓN: Procesa el inicio de sesión
+├─ USO: POST /acceso - Valida credenciales
+├─ FUNCIONES USADAS:
+│   - $request->validate() → Valida email y password
+│   - Auth::attempt() → Intenta autenticar usuario
+│   - $request->session()->regenerate() → Renueva sesión (seguridad)
+├─ CÓDIGO:
+│   public function login(Request $request) {
+│       $data = $request->validate([
+│           'email' => 'required|email',
+│           'password' => 'required',
+│       ]);
+│       if(Auth::attempt($data)) {
+│           $request->session()->regenerate();
+│           return redirect()->route('libros.index');
+│       }
+│       return back()->withErrors(['email' => 'Las credenciales no son correctas'])->onlyInput('email');
+│   }
+└─ COMANDO ARTISAN: N/A
+
+┌─ public function logout(Request $request)
+├─ DESCRIPCIÓN: Cierra la sesión del usuario
+├─ USO: POST /cerrar
+├─ FUNCIONES USADAS:
+│   - Auth::logout() → Cierra sesión
+│   - $request->session()->invalidate() → Invalida sesión
+│   - $request->session()->regenerateToken() → Regenera token CSRF
+├─ CÓDIGO:
+│   public function logout(Request $request) {
+│       Auth::logout();
+│       $request->session()->invalidate();
+│       $request->session()->regenerateToken();
+│       return redirect()->route('acceso');
+│   }
+└─ COMANDO ARTISAN: N/A
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+4. COMANDOS DE MODELOS (MODELS)
+═══════════════════════════════════════════════════════════════════════════════════
+
+┌─ Modelo Libro
+├─ CLASE: class Libro extends Model
+├─ UBICACIÓN: app/Models/libro.php
+├─ DESCRIPCIÓN: Representa la tabla 'libros' en la BD
+├─ TABLA BD: 'libros' (automáticmente plural del modelo)
+├─ CÓDIGO:
+│   class Libro extends Model {
+│       protected $fillable = ['nombre','autor','editorial','precio'];
+│   }
+├─ COMANDO ARTISAN: php artisan make:model Libro
+└─ COMANDO CON MIGRATION: php artisan make:model Libro -m
+
+┌─ protected $fillable
+├─ DESCRIPCIÓN: Array que especifica qué campos pueden asignarse en masa
+├─ USO: Mass Assignment - Protege contra inyección de datos maliciosos
+├─ EJEMPLO: protected $fillable = ['nombre','autor','editorial','precio'];
+├─ SINTAXIS: Libro::create(['nombre' => 'valor', 'autor' => 'valor', ...]);
+└─ ALTERNATIVA: protected $guarded = ['id']; (opuesto a fillable)
+
+┌─ Model::all()
+├─ DESCRIPCIÓN: Obtiene todos los registros de la tabla
+├─ CÓDIGO: $libros = Libro::all();
+├─ RETORNA: Colección de todos los registros
+└─ COMANDO SQL EQUIVALENTE: SELECT * FROM libros;
+
+┌─ Model::create()
+├─ DESCRIPCIÓN: Crea un nuevo registro en la BD
+├─ CÓDIGO: Libro::create(['nombre' => 'valor', ...]);
+├─ REQUIERE: Tener definido $fillable
+└─ COMANDO SQL EQUIVALENTE: INSERT INTO libros VALUES (...);
+
+┌─ Model::update()
+├─ DESCRIPCIÓN: Actualiza un registro existente
+├─ CÓDIGO: $libro->update(['nombre' => 'nuevo valor']);
+└─ COMANDO SQL EQUIVALENTE: UPDATE libros SET ... WHERE id = ?;
+
+┌─ Model::delete()
+├─ DESCRIPCIÓN: Elimina un registro de la BD
+├─ CÓDIGO: $libro->delete();
+└─ COMANDO SQL EQUIVALENTE: DELETE FROM libros WHERE id = ?;
+
+┌─ Model::find()
+├─ DESCRIPCIÓN: Busca un registro por ID
+├─ CÓDIGO: $libro = Libro::find($id);
+└─ RETORNA: Un modelo o null
+
+┌─ Model::where()
+├─ DESCRIPCIÓN: Filtra registros según una condición
+├─ CÓDIGO: $libros = Libro::where('autor', 'Juan')->get();
+└─ RETORNA: Colección de registros que cumplen el filtro
+
+┌─ Modelo User
+├─ CLASE: class User extends Authenticatable
+├─ UBICACIÓN: app/Models/User.php
+├─ DESCRIPCIÓN: Representa usuarios en el sistema (tabla 'users')
+├─ CARACTERÍSTICAS:
+│   - Extiende Authenticatable (para autenticación)
+│   - Usa HasFactory para factories (testing)
+│   - Usa Notifiable para notificaciones
+├─ CAMPOS FILLABLE:
+│   - name (nombre)
+│   - email (correo)
+│   - phone (teléfono)
+│   - password (contraseña)
+│   - is_admin (bandera de administrador - booleano)
+├─ COMANDO ARTISAN: php artisan make:model User -m
+└─ YA EXISTE: Laravel lo crea por defecto
+
+┌─ protected $casts
+├─ DESCRIPCIÓN: Define los tipos de datos para ciertos campos
+├─ CÓDIGO: protected $casts = ['is_admin' => 'boolean'];
+├─ USO: Convierte is_admin a booleano automáticamente
+└─ OTROS CASTEOS: 'integer', 'string', 'array', 'collection', 'date', 'datetime'
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+5. COMANDOS DE VISTAS (BLADE - RESOURCES/VIEWS)
+═══════════════════════════════════════════════════════════════════════════════════
+
+┌─ @extends('layout')
+├─ DESCRIPCIÓN: Extiende una plantilla layout (herencia de vistas)
+├─ UBICACIÓN: resources/views/layouts/
+├─ USO: Usar la estructura base de otra vista
+├─ SINTAXIS: @extends('layouts.app')
+└─ NOTA: Blade procesa @extends() para estructura base
+
+┌─ @section()
+├─ DESCRIPCIÓN: Define una sección que puede ser sobreescrita en vistas derivadas
+├─ SINTAXIS: @section('contenido') ... @endsection
+├─ USO: Define área modificable en layout
+└─ NOTA: Se combina con @extends()
+
+┌─ {{ $variable }}
+├─ DESCRIPCIÓN: Imprime una variable con escape de HTML (XSS protection)
+├─ EJEMPLO: {{ $libro->nombre }}
+├─ SINTAXIS: {{ $dato }}
+└─ NOTA: Automáticamente escapa caracteres especiales
+
+┌─ {!! $variable !!}
+├─ DESCRIPCIÓN: Imprime HTML sin escape (PELIGROSO si es entrada de usuario)
+├─ EJEMPLO: {!! $contenido_html !!}
+├─ USO: Solo con contenido confiable
+└─ NOTA: No escapa, puede permitir inyección de código
+
+┌─ @if / @elseif / @else / @endif
+├─ DESCRIPCIÓN: Estructura condicional en vistas
+├─ SINTAXIS:
+│   @if($condición)
+│       contenido
+│   @elseif($condición)
+│       contenido
+│   @else
+│       contenido
+│   @endif
+└─ EJEMPLO: @if(Auth::check()) Usuario autenticado @endif
+
+┌─ @foreach / @endforeach
+├─ DESCRIPCIÓN: Itera sobre colecciones
+├─ SINTAXIS:
+│   @foreach($libros as $libro)
+│       {{ $libro->nombre }}
+│   @endforeach
+├─ VARIABLE ESPECIAL: $loop (acceso a índice, contador, etc.)
+└─ EJEMPLO: $loop->iteration (número actual), $loop->last (es último item)
+
+┌─ @for / @endfor
+├─ DESCRIPCIÓN: Loop tradicional for
+├─ SINTAXIS: @for($i = 0; $i < 10; $i++) ... @endfor
+└─ USO: Menos común que @foreach en Laravel
+
+┌─ route()
+├─ DESCRIPCIÓN: Genera URL usando el nombre de ruta
+├─ SINTAXIS: route('nombre.ruta', ['parámetros'])
+├─ EJEMPLO: route('libros.edit', $libro->id)
+├─ VENTAJA: Si cambias URL, no necesitas actualizar vistas
+└─ UBICACIÓN: En controladores: redirect()->route('nombre');
+
+┌─ compact()
+├─ DESCRIPCIÓN: Crea array asociativo de variables para pasar a vista
+├─ SINTAXIS: compact('variable1', 'variable2', ...)
+├─ CÓDIGO: return view('libros.index', compact('libros'));
+├─ EQUIVALENTE: return view('libros.index', ['libros' => $libros]);
+└─ NOTA: Muy usado en Laravel
+
+┌─ with()
+├─ DESCRIPCIÓN: Pasa datos a la vista siendo encadenado
+├─ SINTAXIS: return view('vista')->with('variable', $valor);
+├─ USO: Alternativa a compact()
+└─ NOTA: Útil para mensajes flash
+
+┌─ @csrf
+├─ DESCRIPCIÓN: Token CSRF (Cross-Site Request Forgery) protección
+├─ UBICACIÓN: Dentro de formularios <form>
+├─ PROPÓSITO: Verifica que el formulario proviene de tu aplicación
+├─ SINTAXIS: <form> @csrf ... </form>
+└─ NOTA: Obligatorio en Laravel para POST/PUT/DELETE
+
+┌─ Auth::check()
+├─ DESCRIPCIÓN: Verifica si usuario está autenticado
+├─ SINTAXIS: @if(Auth::check()) ... @endif
+├─ RETORNA: true/false
+└─ NOTA: Usada para mostrar/ocultar contenido según autenticación
+
+┌─ Auth::user()
+├─ DESCRIPCIÓN: Obtiene el usuario autenticado actual
+├─ SINTAXIS: {{ Auth::user()->name }}
+├─ RETORNA: Modelo User o null
+└─ NOTA: Solo funciona si user está autenticada
+
+┌─ with('success', 'mensaje')
+├─ DESCRIPCIÓN: Envía mensaje flash de sesión
+├─ SINTAXIS: return redirect()->route('libros.index')->with('success', 'Libro actualizado');
+├─ ACCESO EN VISTA: {{ session('success') }}
+└─ NOTA: El mensaje persiste solo hasta el siguiente refresh
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+6. COMANDOS DE RECURSOS (RESOURCES - CSS Y JS)
+═══════════════════════════════════════════════════════════════════════════════════
+
+┌─ import './bootstrap';
+├─ DESCRIPCIÓN: Importa configuración bootstrap del proyecto
+├─ UBICACIÓN: resources/js/app.js
+├─ USO: Inicializa configuración global (axios, CSRF token, etc.)
+└─ NOTA: Procesado por Vite durante build
+
+┌─ import axios from 'axios';
+├─ DESCRIPCIÓN: Importa librería HTTP axios
+├─ USO: Realizar peticiones AJAX/HTTP desde JavaScript
+├─ SINTAXIS BÁSICA: axios.get('/url').then(response => { ... });
+└─ CONFIGURACIÓN: window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+
+┌─ window.axios
+├─ DESCRIPCIÓN: Axios disponible globalmente en navegador
+├─ USO: Llamadas HTTP sin importar axios en cada archivo
+├─ CONFIGURACIÓN CSRF: Agrega header 'X-Requested-With' automáticamente
+└─ NOTA: Configurado en resources/js/bootstrap.js
+
+┌─ @import 'tailwindcss';
+├─ DESCRIPCIÓN: Importa framework CSS Tailwind
+├─ UBICACIÓN: resources/css/app.css
+├─ USO: Utilidades CSS para diseño responsivo
+└─ COMANDO COMPILA: npm run build (compila CSS y JS)
+
+┌─ @source
+├─ DESCRIPCIÓN: Especifica archivos que Tailwind debe escanear
+├─ SINTAXIS: @source '../../vendor/laravel/framework/.../*.blade.php';
+├─ USO: Tailwind genera solo las clases CSS usadas en estos archivos
+└─ BENEFICIO: Reduce tamaño final del CSS (tree-shaking)
+
+┌─ @theme
+├─ DESCRIPCIÓN: Personalización del tema de Tailwind
+├─ UBICACIÓN: resources/css/app.css dentro de @theme { }
+├─ USO: Cambiar colores, fuentes, espacios, etc.
+├─ EJEMPLO:
+│   @theme {
+│       --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+│   }
+└─ NOTA: Personaliza variables CSS de Tailwind
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+7. COMANDOS DE VALIDACIÓN (VALIDATION)
+═══════════════════════════════════════════════════════════════════════════════════
+
+┌─ required
+├─ DESCRIPCIÓN: El campo es obligatorio
+├─ CÓDIGO: 'nombre' => 'required'
+└─ ERROR: El campo nombre es requerido
+
+┌─ email
+├─ DESCRIPCIÓN: El campo debe ser un email válido
+├─ CÓDIGO: 'email' => 'required|email'
+└─ ERROR: El email no es válido
+
+┌─ unique
+├─ DESCRIPCIÓN: El valor debe ser único en la BD
+├─ CÓDIGO: 'email' => 'required|email|unique:users'
+├─ TABLA BD: users (no duplicados)
+└─ ERROR: El email ya está registrado
+
+┌─ min:número
+├─ DESCRIPCIÓN: Cantidad mínima de caracteres
+├─ CÓDIGO: 'password' => 'required|min:8'
+└─ VALIDACIÓN: Mínimo 8 caracteres
+
+┌─ confirmed
+├─ DESCRIPCIÓN: El campo debe coincidir con su confirmación
+├─ CÓDIGO: 'password' => 'required|min:8|confirmed'
+├─ CAMPO CORRESPONDIENTE: password_confirmation
+└─ NOTA: Requiere campo <input name="password_confirmation">
+
+┌─ numeric
+├─ DESCRIPCIÓN: El valor debe ser numérico
+├─ CÓDIGO: 'precio' => 'required|numeric'
+└─ VALIDACIÓN: Solo números
+
+┌─ $request->validate()
+├─ DESCRIPCIÓN: Valida datos de request según reglas
+├─ SINTAXIS: $request->validate(['campo' => 'regla|regla']);
+├─ RETORNA: Array datos validados o error (auto redirect)
+└─ ERROR AUTOMÁTICO: Si falla, redirige atrás con errores
+
+┌─ $request->has()
+├─ DESCRIPCIÓN: Verifica si existe un campo en request
+├─ CÓDIGO: if($request->has('is_admin')) { ... }
+├─ USO: Útil para checkbox (presente/ausente)
+└─ RETORNA: true/false
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+8. COMANDOS DE AUTENTICACIÓN Y SEGURIDAD
+═══════════════════════════════════════════════════════════════════════════════════
+
+┌─ Auth::login()
+├─ DESCRIPCIÓN: Inicia sesión de un usuario manualmente
+├─ CÓDIGO: Auth::login($user);
+├─ USO: Autenticar usuario sin verificar password
+└─ NOTA: Usado después de registro exitoso
+
+┌─ Auth::attempt()
+├─ DESCRIPCIÓN: Intenta autenticar con credenciales
+├─ CÓDIGO: Auth::attempt(['email' => $email, 'password' => $password]);
+├─ RETORNA: true si credenciales son correctas
+└─ NOTA: Intenta automáticamente (verifica password hasheado)
+
+┌─ Auth::logout()
+├─ DESCRIPCIÓN: Cierra la sesión actual
+├─ CÓDIGO: Auth::logout();
+├─ EFECTO: Usuario deja de estar autenticado
+└─ NOTA: Necesita invalidar y regenerar sesión
+
+┌─ Auth::user()
+├─ DESCRIPCIÓN: Obtiene usuario autenticado actual
+├─ CÓDIGO: $user = Auth::user();
+├─ RETORNA: Modelo User o null
+└─ NOTA: Diferente a Auth::check() que solo verifica bool
+
+┌─ Auth::check()
+├─ DESCRIPCIÓN: Verifica si hay usuario autenticado
+├─ CÓDIGO: if(Auth::check()) { ... }
+├─ RETORNA: true/false
+└─ NOTA: Más eficiente que Auth::user()
+
+┌─ Hash::make()
+├─ DESCRIPCIÓN: Hashea una contraseña (encriptación de una vía)
+├─ CÓDIGO: $hashedPassword = Hash::make('password123');
+├─ USO: Guardar contraseña de forma segura en BD
+├─ ALGORITMO: bcrypt por defecto
+└─ NOTA: No se puede "desencriptar", solo verificar
+
+┌─ Hash::check()
+├─ DESCRIPCIÓN: Verifica que un texto coincide con su hash
+├─ CÓDIGO: Hash::check('password123', $user->password);
+├─ RETORNA: true/false
+└─ NOTA: No se usa en este proyecto (Auth::attempt() lo hace)
+
+┌─ $request->session()->regenerate()
+├─ DESCRIPCIÓN: Regenera ID de sesión (previene session fixation)
+├─ CÓDIGO: $request->session()->regenerate();
+├─ USO: Llamar después de login exitoso
+└─ SEGURIDAD: Evita que atacante reutilice sesión vieja
+
+┌─ $request->session()->invalidate()
+├─ DESCRIPCIÓN: Invalida toda la sesión actual
+├─ CÓDIGO: $request->session()->invalidate();
+├─ USO: Durante logout
+└─ EFECTO: Borra todos los datos de sesión
+
+┌─ $request->session()->regenerateToken()
+├─ DESCRIPCIÓN: Regenera token CSRF
+├─ CÓDIGO: $request->session()->regenerateToken();
+├─ USO: Durante logout (seguridad)
+└─ NOTA: Evita que tokens viejos sigan siendo válidos
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+9. COMANDOS PHP ARTISAN IMPORTANTES
+═══════════════════════════════════════════════════════════════════════════════════
+
+GENERACIÓN DE ARCHIVOS:
+
+┌─ php artisan make:controller NombreController
+├─ DESCRIPCIÓN: Crea un nuevo controlador
+└─ EJEMPLO: php artisan make:controller libroController
+
+┌─ php artisan make:controller NombreController --resource
+├─ DESCRIPCIÓN: Crea un controlador con métodos CRUD completos
+├─ MÉTODOS GENERADOS: index, create, store, show, edit, update, destroy
+└─ EJEMPLO: php artisan make:controller libroController --resource
+
+┌─ php artisan make:model NombreModelo
+├─ DESCRIPCIÓN: Crea un modelo
+└─ EJEMPLO: php artisan make:model Libro
+
+┌─ php artisan make:model NombreModelo -m
+├─ DESCRIPCIÓN: Crea modelo con migration
+└─ EJEMPLO: php artisan make:model Libro -m
+
+┌─ php artisan make:migration create_tabla_table
+├─ DESCRIPCIÓN: Crea una migration (archivo para crear tabla BD)
+└─ EJEMPLO: php artisan make:migration create_libros_table
+
+┌─ php artisan make:middleware NombreMiddleware
+├─ DESCRIPCIÓN: Crea un middleware (filtro de request)
+└─ EJEMPLO: php artisan make:middleware VerifyAdmin
+
+┌─ php artisan make:factory NombreFactory
+├─ DESCRIPCIÓN: Crea factory para testing
+└─ EJEMPLO: php artisan make:factory LibroFactory
+
+┌─ php artisan make:seeder NombreSeeder
+├─ DESCRIPCIÓN: Crea seeder para llenar BD con datos iniciales
+└─ EJEMPLO: php artisan make:seeder LibroSeeder
+
+EJECUTAR COMANDOS:
+
+┌─ php artisan migrate
+├─ DESCRIPCIÓN: Ejecuta todas las migrations pendientes
+├─ EFECTO: Crea tablas en la BD
+└─ ARCHIVO: database/migrations/
+
+┌─ php artisan migrate:fresh
+├─ DESCRIPCIÓN: Borra todas las tablas y vuelve a ejecutar todas las migrations
+├─ ADVERTENCIA: Elimina todos los datos
+└─ USO: Desarrollo/testing
+
+┌─ php artisan migrate:refresh
+├─ DESCRIPCIÓN: Revierte todas las migrations y las vuelve a ejecutar
+├─ USO: Desarrollo/testing
+└─ NOTA: Similar a migrate:fresh pero puede ser más lento
+
+┌─ php artisan db:seed
+├─ DESCRIPCIÓN: Ejecuta los seeders para llenar BD
+
+┌─ php artisan db:seed --class=UsuariosSeeder
+├─ DESCRIPCIÓN: Ejecuta un seeder específico
+└─ CLASE: Debe estar en database/seeders/
+
+VER INFORMACIÓN:
+
+┌─ php artisan route:list
+├─ DESCRIPCIÓN: Lista todas las rutas definidas
+├─ COLUMNAS: Method, URI, Name, Controller, Middleware
+└─ USO: Verificar rutas creadas
+
+┌─ php artisan tinker
+├─ DESCRIPCIÓN: Abre terminal interactivo de Laravel (REPL)
+├─ CÓDIGO: Puedes ejecutar código PHP, queries, etc.
+└─ EJEMPLO: >>> User::all() → Trae todos los usuarios
+
+┌─ php artisan serve
+├─ DESCRIPCIÓN: Inicia servidor de desarrollo
+├─ URL: http://localhost:8000 (por defecto)
+└─ COMANDO: Ctrl+C para detener
+
+COMPILACIÓN:
+
+┌─ npm install
+├─ DESCRIPCIÓN: Instala dependencias JavaScript (Node.js)
+└─ ARCHIVO: package.json
+
+┌─ npm run dev
+├─ DESCRIPCIÓN: Compila assets en modo desarrollo (watch mode)
+├─ PROCESA: CSS y JS desde resources/ a public/build/
+└─ COMANDO: Ctrl+C para detener
+
+┌─ npm run build
+├─ DESCRIPCIÓN: Compila assets para producción (optimizado)
+├─ DIFERENCIA: Minificado y optimizado para tamaño mínimo
+└─ NOTA: Usar en deployments
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+10. FLUJO DE FUNCIONAMIENTO COMPLETO (CRUD LIBROS)
+═══════════════════════════════════════════════════════════════════════════════════
+
+LECTURA (READ):
+  1. Usuario accede a GET /libros
+  2. Route::resource() activa libroController@index
+  3. index() ejecuta: $libros = Libro::all()
+  4. Retorna view('libros.index', compact('libros'))
+  5. Vista Blade itera: @foreach($libros as $libro)
+
+CREAR (CREATE):
+  1. Usuario accede a GET /libros/create
+  2. Route::resource() activa libroController@create
+  3. create() retorna formulario vacío: view('libros.create')
+  4. Usuario completa formulario y POST a /libros
+
+GUARDAR (STORE):
+  1. Formulario POST a /libros
+  2. Route::resource() activa libroController@store
+  3. store() valida: $request->validate([...])
+  4. Crea registro: Libro::create([...])
+  5. Redirige: redirect()->route('libros.create')
+
+ACTUALIZAR (UPDATE):
+  1. Usuario en vista hace clic en EDIT
+  2. Redirige a GET /libros/{id}/edit
+  3. Route personalizada activa libroController@edit
+  4. edit() retorna formulario prellenado: view('libros.edit', compact('libro'))
+  5. Usuario modifica y envía PUT a /libros/{id}
+  6. update() valida y ejecuta: $libro->update($request->all())
+  7. Redirige: redirect()->route('libros.index')->with('success', '...')
+
+ELIMINAR (DELETE):
+  1. Usuario en vista hace clic en ELIMINAR
+  2. Formulario POST a /libros/{id} con método DELETE (spoofing)
+  3. Route::resource() activa libroController@destroy
+  4. destroy() ejecuta: $libro->delete()
+  5. Redirige: redirect()->route('libros.index')->with('success', '...')
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+11. GLOSARIO DE TÉRMINOS
+═══════════════════════════════════════════════════════════════════════════════════
+
+CRUD: Create, Read, Update, Delete (operaciones básicas)
+MIDDLEWARE: Filtro que procesa requests antes de llegar al controlador
+ROUTE BINDING: Laravel inyecta modelo automáticamente por ID
+REST: Representational State Transfer (arquitectura de APIs)
+HTTP: Protocolo de comunicación web (GET, POST, PUT, DELETE)
+HASH: Encriptación de una vía (no recuperable)
+SESIÓN: Datos persistentes del usuario conectado
+CSRF: Cross-Site Request Forgery (ataque de seguridad)
+TOKEN: Código único de seguridad para verificar origen de request
+INYECCIÓN DE DEPENDENCIAS: Pasar objetos requeridos como parámetros
+MODEL BINDING: Convertir ID en URL automáticamente al modelo
+FACTORY: Generador de datos simulados para testing
+SEEDER: Script que llena BD con datos iniciales
+MIGRATION: Versionamiento de estructura de BD (cambios)
+RESOURCE: Controlador que maneja todas las operaciones CRUD
+FLUENT: API estilo cadena (encadenamiento de métodos)
+QUERY BUILDER: Construcción de consultas SQL de forma segura
+BLADE: Motor de templating de Laravel
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+12. RESUMEN DE FLUJO DE AUTENTICACIÓN
+═══════════════════════════════════════════════════════════════════════════════════
+
+REGISTRO:
+  GET /registro → AuthController@registerForm → Muestra formulario
+  POST /registro → AuthController@register → Valida → Hash contraseña → Crea usuario → Login automático
+
+LOGIN:
+  GET /acceso → AuthController@loginForm → Muestra formulario
+  POST /acceso → AuthController@login → Valida → Auth::attempt() → Regenera sesión → Redirige
+
+LOGOUT:
+  POST /cerrar → AuthController@logout → Auth::logout() → Invalida sesión → Regenera token → Redirige
+
+PROTECCIÓN:
+  Route::middleware(['auth']) → Solo usuarios autenticados pueden acceder
+  @csrf en formularios → Token CSRF en cada request POST/PUT/DELETE
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+13. TABLA COMPARATIVA DE MÉTODOS HTTP
+═══════════════════════════════════════════════════════════════════════════════════
+
+MÉTODO    | RUTA           | ACCIÓN          | CONTROLADOR       | PROPÓSITO
+----------|----------------|-----------------|-------------------|------------------
+GET       | /libros        | index           | Listar todos      | Ver lista completa
+GET       | /libros/create | create          | Mostrar formulario| Crear nuevo
+POST      | /libros        | store           | Guardar nuevo     | Guardar en BD
+GET       | /libros/{id}   | show            | Ver detalles      | Ver un solo registro
+GET       | /libros/{id}/edit | edit         | Editar formulario | Mostrar para editar
+PUT/PATCH | /libros/{id}   | update          | Actualizar        | Guardar cambios
+DELETE    | /libros/{id}   | destroy         | Eliminar          | Borrar de BD
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+FIN DEL DOCUMENTO DE ESTUDIO
+Creado: Marzo 2026
+Proyecto: Librería 1
+Version: 1.0
+
+═══════════════════════════════════════════════════════════════════════════════════
